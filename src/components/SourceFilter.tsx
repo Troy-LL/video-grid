@@ -40,7 +40,7 @@ export function SourceFilter({ value, counts, onChange }: SourceFilterProps) {
 
   return (
     <div
-      className="inline-flex rounded-input bg-track p-0.5"
+      className="inline-flex max-w-full overflow-x-auto rounded-input bg-track p-0.5"
       role="radiogroup"
       aria-label="Filter by source"
       onKeyDown={handleKeyDown}
@@ -57,7 +57,7 @@ export function SourceFilter({ value, counts, onChange }: SourceFilterProps) {
             role="radio"
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
-            className={`focus-ring rounded-[4px] px-3 py-1.5 text-sm tabular-nums transition-[background-color,box-shadow,color,font-weight] duration-150 ease-[cubic-bezier(0.2,0,0,1)] ${selected ? 'border border-border bg-surface font-semibold text-text shadow-sm' : 'border border-transparent bg-transparent font-normal text-muted'}`}
+            className={`pressable focus-ring min-h-11 rounded-[4px] px-3 py-1.5 text-sm tabular-nums transition-[background-color,color,font-weight] duration-150 ease-out ${selected ? 'border border-border/80 bg-surface font-semibold text-text' : 'border border-transparent bg-transparent font-normal text-muted'}`}
             onClick={() => onChange(option.value)}
           >
             {option.label} {counts[option.value]}

@@ -30,7 +30,7 @@ export function VideoGrid({
   }
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(var(--grid-min-col),1fr))] gap-4">
+    <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-[repeat(auto-fill,minmax(var(--grid-min-col),1fr))]">
       {videos.map((video) => {
         switch (video.source) {
           case 'file':

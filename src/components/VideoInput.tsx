@@ -27,7 +27,7 @@ export function VideoInput({
 
   return (
     <section
-      className="rounded-card border border-border bg-surface p-4"
+      className="rounded-card border border-border/70 bg-bg p-4"
       aria-labelledby="links-heading"
     >
       <h2 id="links-heading" className="text-sm font-semibold text-text">
@@ -36,9 +36,9 @@ export function VideoInput({
       <p className="mt-1 text-sm text-muted">
         One link per line. MP4/WebM files or YouTube.
       </p>
-      <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-stretch">
+      <div className="mt-3 flex flex-col gap-3 max-md:gap-3 md:flex-row md:items-stretch">
         <textarea
-          className="focus-ring min-h-[4.5rem] w-full flex-1 overflow-x-auto rounded-input border border-border bg-bg px-3 py-2 font-mono text-sm whitespace-nowrap text-text md:min-h-0"
+          className="focus-ring min-h-[4.5rem] w-full min-w-0 flex-1 overflow-x-auto rounded-input border border-border bg-surface px-3 py-2 font-mono text-base whitespace-nowrap text-text md:text-sm md:min-h-0"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
@@ -48,17 +48,17 @@ export function VideoInput({
           placeholder={PLACEHOLDER}
           aria-describedby="skipped-count"
         />
-        <div className="flex shrink-0 gap-2 md:flex-col md:justify-end">
+        <div className="flex shrink-0 gap-2 max-md:w-full max-md:justify-end md:flex-col md:justify-end">
           <button
             type="button"
-            className="focus-ring rounded-input px-3 py-2 text-sm font-semibold text-muted"
+            className="pressable focus-ring min-h-11 rounded-input px-3 py-2 text-sm font-normal text-muted"
             onClick={onClearDraft}
           >
             Clear
           </button>
           <button
             type="button"
-            className="focus-ring rounded-input bg-accent px-3 py-2 text-sm font-semibold text-accent-fg"
+            className="pressable focus-ring min-h-11 rounded-input bg-accent px-3 py-2 text-sm font-semibold text-accent-fg"
             onClick={onAdd}
           >
             Add videos

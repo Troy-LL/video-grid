@@ -28,7 +28,7 @@ export function EmptyState({ filter, hasVideos, onShowAll }: EmptyStateProps) {
           </p>
           <button
             type="button"
-            className="focus-ring mt-3 text-sm font-semibold text-accent"
+            className="pressable focus-ring mt-3 min-h-11 text-sm font-semibold text-accent"
             onClick={onShowAll}
           >
             Show all

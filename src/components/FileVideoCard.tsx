@@ -47,7 +47,7 @@ export function FileVideoCard({ video, onRemove }: FileVideoCardProps) {
     };
   }, [playing, loadFailed]);
 
-  const cardClass = `group motion-card focus-ring relative overflow-hidden rounded-card border border-border bg-surface ${playing ? 'motion-card-active' : ''}`;
+  const cardClass = `group motion-card focus-ring relative overflow-hidden rounded-card border border-border/80 bg-surface ${playing ? 'motion-card-active' : ''}`;
 
   if (loadFailed) {
     return (

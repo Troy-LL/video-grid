@@ -88,26 +88,26 @@ function App() {
           skipped={lastSkipped}
         />
 
-        <div className="mt-6 mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 mb-5 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SourceFilter
             value={filter}
             counts={counts}
             onChange={handleFilterChange}
           />
-          <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
             <span className="tabular-nums">
               {videos.length} video{videos.length === 1 ? '' : 's'}
             </span>
             <button
               type="button"
-              className="focus-ring font-semibold text-muted"
+              className="pressable focus-ring min-h-11 font-normal text-muted"
               onClick={handleResetSamples}
             >
               Reset samples
             </button>
             <button
               type="button"
-              className="focus-ring font-semibold text-muted"
+              className="pressable focus-ring min-h-11 font-normal text-muted"
               onClick={handleClearAll}
             >
               Clear all

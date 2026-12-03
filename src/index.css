@@ -42,8 +42,9 @@
   --radius-card: 10px;
   --radius-pill: 9999px;
 
-  --shadow-card-hover: 0 4px 16px rgb(0 0 0 / 0.08);
+  --shadow-card-hover: 0 4px 16px rgb(0 0 0 / 0.06);
 
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
   --duration-hover: 150ms;
   --duration-lift: 200ms;
@@ -65,20 +66,40 @@
 }
 
 @layer utilities {
+  .pressable {
+    transition: transform var(--duration-hover) var(--ease-out);
+  }
+
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
   .motion-card {
     transition:
-      transform var(--duration-lift) var(--ease-ui),
-      box-shadow var(--duration-lift) var(--ease-ui),
-      opacity var(--duration-hover) var(--ease-ui);
+      transform var(--duration-lift) var(--ease-out),
+      box-shadow var(--duration-lift) var(--ease-out);
   }
 
-  .motion-card-active {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .motion-card-active {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
   }
 
-  .motion-badge {
-    transition: opacity var(--duration-hover) var(--ease-ui);
+  .motion-fade {
+    transition: opacity var(--duration-hover) var(--ease-out);
+  }
+
+  .motion-glyph-shell {
+    transition:
+      opacity var(--duration-hover) var(--ease-out),
+      transform var(--duration-hover) var(--ease-out);
+  }
+
+  .motion-glyph-shell.is-hidden {
+    opacity: 0;
+    transform: scale(0.95);
   }
 
   .focus-ring {
@@ -92,10 +113,24 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .pressable:active {
+      transform: none;
+    }
+
     .motion-card,
     .motion-card-active {
       transform: none;
-      transition: box-shadow var(--duration-hover) var(--ease-ui);
+      transition: none;
+      box-shadow: none;
+    }
+
+    .motion-fade,
+    .motion-glyph-shell {
+      transition: none;
+    }
+
+    .motion-glyph-shell.is-hidden {
+      transform: none;
     }
   }
 }
