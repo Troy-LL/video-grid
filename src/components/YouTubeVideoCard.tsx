@@ -6,12 +6,15 @@ import { useLazyVisible } from '../hooks/useLazyVisible';
 import { useCardPlayback } from '../hooks/useCardPlayback';
 import { SpeedBadge } from './SpeedBadge';
 import { VideoCardFooter } from './VideoCardFooter';
+import { CardRemoveButton } from './CardRemoveButton';
+import { PlayGlyph } from './PlayGlyph';
 
 interface YouTubeVideoCardProps {
   video: VideoItem;
+  onRemove: (url: string) => void;
 }
 
-export function YouTubeVideoCard({ video }: YouTubeVideoCardProps) {
+export function YouTubeVideoCard({ video, onRemove }: YouTubeVideoCardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
   const [playerReady, setPlayerReady] = useState(false);
@@ -85,7 +88,7 @@ export function YouTubeVideoCard({ video }: YouTubeVideoCardProps) {
     lazyRef(node);
   };
 
-  const cardClass = `motion-card focus-ring overflow-hidden rounded-card border border-border bg-surface ${playing ? 'motion-card-active' : ''}`;
+  const cardClass = `group motion-card focus-ring relative overflow-hidden rounded-card border border-border bg-surface ${playing ? 'motion-card-active' : ''}`;
 
   return (
     <article
@@ -99,6 +102,10 @@ export function YouTubeVideoCard({ video }: YouTubeVideoCardProps) {
       onClick={handleClick}
       ref={setRefs}
     >
+      <CardRemoveButton
+        onRemove={() => onRemove(video.url)}
+        label={youtubeId}
+      />
       <div className="relative aspect-video overflow-hidden rounded-t-card bg-video-well">
         {isVisible ? (
           <>
@@ -112,16 +119,22 @@ export function YouTubeVideoCard({ video }: YouTubeVideoCardProps) {
               <div
                 ref={containerRef}
                 className="h-full w-full"
-                aria-label={`YouTube video ${video.title}`}
+                aria-label={`YouTube video ${youtubeId}`}
               />
             )}
           </>
         ) : (
           <div className="h-full w-full bg-video-well" aria-hidden="true" />
         )}
+        <PlayGlyph visible={playing} />
         <SpeedBadge visible={playing} />
       </div>
-      <VideoCardFooter sourceLabel="YouTube" url={video.url} />
+      <VideoCardFooter
+        sourceLabel="YouTube"
+        url={video.url}
+        source="youtube"
+        youtubeId={youtubeId}
+      />
     </article>
   );
 }

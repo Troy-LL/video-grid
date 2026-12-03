@@ -1,38 +1,31 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { DEFAULT_VIDEO_LINKS } from './defaultVideos';
 import { PlaybackProvider } from './playback/PlaybackContext';
-import { parseVideoLinks } from './parseVideos';
+import { mergeAppendFromText, videoItemsFromUrls } from './parseVideos';
 import {
   countBySource,
   filterVideos,
   readFilterFromLocation,
   writeFilterToLocation,
 } from './sourceFilter';
-import { loadStoredLinks, saveStoredLinks } from './storage';
-import type { FilterSource } from './types';
+import { loadStoredVideos, saveStoredVideos } from './storage';
+import type { FilterSource, VideoItem } from './types';
 import { SourceFilter } from './components/SourceFilter';
 import { VideoGrid } from './components/VideoGrid';
 import { VideoInput } from './components/VideoInput';
 
 function App() {
-  const [draftText, setDraftText] = useState(() => loadStoredLinks());
+  const [draftText, setDraftText] = useState('');
+  const [videos, setVideos] = useState<VideoItem[]>(() => loadStoredVideos());
+  const [lastSkipped, setLastSkipped] = useState(0);
   const [filter, setFilter] = useState<FilterSource>(() =>
     readFilterFromLocation(),
   );
-  const [{ videos, skipped }, setParseResult] = useState(() =>
-    parseVideoLinks(loadStoredLinks()),
-  );
 
-  const applyParsedText = useCallback((text: string) => {
-    setParseResult(parseVideoLinks(text));
-    saveStoredLinks(text);
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      applyParsedText(draftText);
-    }, 400);
-    return () => window.clearTimeout(timer);
-  }, [draftText, applyParsedText]);
+  const persistVideos = (next: VideoItem[]) => {
+    setVideos(next);
+    saveStoredVideos(next);
+  };
 
   useEffect(() => {
     const syncFilterFromUrl = () => {
@@ -47,18 +40,31 @@ function App() {
     writeFilterToLocation(source);
   };
 
-  const handleClear = () => {
+  const handleAdd = () => {
+    if (!draftText.trim()) {
+      setLastSkipped(0);
+      return;
+    }
+    const { videos: merged, skipped } = mergeAppendFromText(videos, draftText);
+    persistVideos(merged);
     setDraftText('');
-    applyParsedText('');
+    setLastSkipped(skipped);
   };
 
   const handleRemove = (url: string) => {
-    const nextText = draftText
-      .split('\n')
-      .filter((line) => line.trim() !== url.trim())
-      .join('\n');
-    setDraftText(nextText);
-    applyParsedText(nextText);
+    persistVideos(videos.filter((video) => video.url !== url));
+  };
+
+  const handleResetSamples = () => {
+    persistVideos(videoItemsFromUrls([...DEFAULT_VIDEO_LINKS]));
+    setDraftText('');
+    setLastSkipped(0);
+  };
+
+  const handleClearAll = () => {
+    persistVideos([]);
+    setDraftText('');
+    setLastSkipped(0);
   };
 
   const visibleVideos = filterVideos(videos, filter);
@@ -66,8 +72,8 @@ function App() {
 
   return (
     <PlaybackProvider>
-      <div className="mx-auto min-h-screen max-w-[--width-page] px-4 pb-12 pt-6 lg:px-6">
-        <header className="mb-5">
+      <div className="mx-auto min-h-screen max-w-[--width-page] px-4 pb-12 pt-6 lg:px-6 lg:pt-8">
+        <header className="mb-6">
           <h1 className="text-lg font-semibold text-text">Video grid</h1>
           <p className="mt-1 text-sm text-muted">
             Paste links, filter by source, and hover to preview at 2x speed.
@@ -77,20 +83,36 @@ function App() {
         <VideoInput
           value={draftText}
           onChange={setDraftText}
-          onAdd={() => applyParsedText(draftText)}
-          onClear={handleClear}
-          skipped={skipped}
+          onAdd={handleAdd}
+          onClearDraft={() => setDraftText('')}
+          skipped={lastSkipped}
         />
 
-        <div className="mt-5 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 mb-5 flex flex-wrap items-center justify-between gap-3">
           <SourceFilter
             value={filter}
             counts={counts}
             onChange={handleFilterChange}
           />
-          <p className="text-sm text-muted tabular-nums">
-            {videos.length} video{videos.length === 1 ? '' : 's'}
-          </p>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+            <span className="tabular-nums">
+              {videos.length} video{videos.length === 1 ? '' : 's'}
+            </span>
+            <button
+              type="button"
+              className="focus-ring font-semibold text-muted"
+              onClick={handleResetSamples}
+            >
+              Reset samples
+            </button>
+            <button
+              type="button"
+              className="focus-ring font-semibold text-muted"
+              onClick={handleClearAll}
+            >
+              Clear all
+            </button>
+          </div>
         </div>
 
         <VideoGrid

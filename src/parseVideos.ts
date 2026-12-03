@@ -20,7 +20,7 @@ function youtubeIdFromUrl(url: URL): string | null {
   return null;
 }
 
-function classifyUrl(rawUrl: string): VideoItem | null {
+export function classifyUrl(rawUrl: string): VideoItem | null {
   let url: URL;
   try {
     url = new URL(rawUrl);
@@ -95,4 +95,48 @@ export function parseVideoLinks(text: string): ParseResult {
   }
 
   return { videos, skipped };
+}
+
+export function videoItemsFromUrls(urls: string[]): VideoItem[] {
+  const seen = new Set<string>();
+  const videos: VideoItem[] = [];
+  for (const url of urls) {
+    const trimmed = url.trim();
+    if (!trimmed) {
+      continue;
+    }
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) {
+      continue;
+    }
+    const item = classifyUrl(trimmed);
+    if (!item) {
+      continue;
+    }
+    seen.add(key);
+    videos.push(item);
+  }
+  return videos;
+}
+
+export function mergeAppendFromText(
+  existing: VideoItem[],
+  text: string,
+): { videos: VideoItem[]; skipped: number } {
+  const { videos: parsed, skipped: parseSkipped } = parseVideoLinks(text);
+  const seen = new Set(existing.map((item) => item.url.toLowerCase()));
+  let skipped = parseSkipped;
+  const merged = [...existing];
+
+  for (const item of parsed) {
+    const key = item.url.toLowerCase();
+    if (seen.has(key)) {
+      skipped += 1;
+      continue;
+    }
+    seen.add(key);
+    merged.push(item);
+  }
+
+  return { videos: merged, skipped };
 }

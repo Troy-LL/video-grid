@@ -57,7 +57,7 @@ export function SourceFilter({ value, counts, onChange }: SourceFilterProps) {
             role="radio"
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
-            className={`focus-ring rounded-input px-3 py-1.5 text-sm tabular-nums transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] ${selected ? 'border border-border bg-surface font-semibold text-text' : 'border border-transparent font-normal text-muted'}`}
+            className={`focus-ring rounded-[4px] px-3 py-1.5 text-sm tabular-nums transition-[background-color,box-shadow,color,font-weight] duration-150 ease-[cubic-bezier(0.2,0,0,1)] ${selected ? 'border border-border bg-surface font-semibold text-text shadow-sm' : 'border border-transparent bg-transparent font-normal text-muted'}`}
             onClick={() => onChange(option.value)}
           >
             {option.label} {counts[option.value]}

@@ -34,9 +34,21 @@ export function VideoGrid({
       {videos.map((video) => {
         switch (video.source) {
           case 'file':
-            return <FileVideoCard key={video.id} video={video} />;
+            return (
+              <FileVideoCard
+                key={video.id}
+                video={video}
+                onRemove={onRemove}
+              />
+            );
           case 'youtube':
-            return <YouTubeVideoCard key={video.id} video={video} />;
+            return (
+              <YouTubeVideoCard
+                key={video.id}
+                video={video}
+                onRemove={onRemove}
+              />
+            );
           case 'unsupported':
             return (
               <UnsupportedVideoCard

@@ -82,7 +82,13 @@
   }
 
   .focus-ring {
-    @apply outline-2 outline-offset-2 outline-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+    @apply outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+
+  .touch-visible {
+    @media (pointer: coarse) {
+      opacity: 1;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

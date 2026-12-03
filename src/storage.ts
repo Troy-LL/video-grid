@@ -1,22 +1,31 @@
-import { DEFAULT_VIDEO_TEXT } from './defaultVideos';
+import { DEFAULT_VIDEO_LINKS } from './defaultVideos';
+import { videoItemsFromUrls } from './parseVideos';
+import type { VideoItem } from './types';
 
-const LINKS_STORAGE_KEY = 'video-grid-links';
+const LIST_STORAGE_KEY = 'video-grid-video-urls';
 
-export function loadStoredLinks(): string {
+export function loadStoredVideos(): VideoItem[] {
   try {
-    const stored = localStorage.getItem(LINKS_STORAGE_KEY);
-    if (stored && stored.trim()) {
-      return stored;
+    const stored = localStorage.getItem(LIST_STORAGE_KEY);
+    if (stored) {
+      const urls = JSON.parse(stored) as unknown;
+      if (Array.isArray(urls) && urls.every((entry) => typeof entry === 'string')) {
+        const videos = videoItemsFromUrls(urls);
+        if (videos.length > 0) {
+          return videos;
+        }
+      }
     }
   } catch {
     /* localStorage unavailable */
   }
-  return DEFAULT_VIDEO_TEXT;
+  return videoItemsFromUrls([...DEFAULT_VIDEO_LINKS]);
 }
 
-export function saveStoredLinks(text: string): void {
+export function saveStoredVideos(videos: VideoItem[]): void {
   try {
-    localStorage.setItem(LINKS_STORAGE_KEY, text);
+    const urls = videos.map((video) => video.url);
+    localStorage.setItem(LIST_STORAGE_KEY, JSON.stringify(urls));
   } catch {
     /* localStorage unavailable */
   }
