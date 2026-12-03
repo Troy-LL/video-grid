@@ -29,13 +29,13 @@ Styling uses Tailwind CSS v4 with design tokens declared in a single `@theme` bl
 
 ### Components
 
-- **App** — Owns textarea text, parsed video list, and the active source filter. Wraps the grid in a playback provider so only one preview plays at once.
-- **VideoInput** — Textarea, Load button, and skipped-line count.
-- **SourceFilter** — Segmented control for All / File / YouTube with counts.
-- **VideoGrid** — Renders one card per video after filtering.
-- **FileVideoCard** — Native `<video>` for direct file URLs.
-- **YouTubeVideoCard** — YouTube IFrame Player API instance per visible card.
-- **UnsupportedVideoCard** — Link plus an unsupported note for other URLs.
+- **App**: Owns textarea text, parsed video list, and the active source filter. Wraps the grid in a playback provider so only one preview plays at once.
+- **VideoInput**: Textarea, **Add videos** and **Clear** buttons, and skipped-line count.
+- **SourceFilter**: Segmented control for All / File / YouTube with counts.
+- **VideoGrid**: Renders one card per video after filtering.
+- **FileVideoCard**: Native `<video>` for direct file URLs.
+- **YouTubeVideoCard**: YouTube IFrame Player API instance per visible card.
+- **UnsupportedVideoCard**: Link plus an unsupported note for other URLs.
 
 ### Data flow
 
@@ -51,11 +51,11 @@ A small React context tracks a single `activeId`. Pointer hover (fine pointer), 
 
 ### Lazy loading
 
-Each card registers with `IntersectionObserver`. Until it nears the viewport, only a placeholder mounts—no `src` fetch and no YouTube player. File videos use `preload="metadata"`. The YouTube iframe script is injected once, the first time a YouTube card becomes visible.
+Each card registers with `IntersectionObserver`. Until it nears the viewport, only a placeholder mounts, with no `src` fetch and no YouTube player. File videos use `preload="metadata"`. The YouTube iframe script is injected once, the first time a YouTube card becomes visible.
 
 ### Tradeoffs
 
 - **Single active preview** keeps bandwidth and audio policy simple; only one 2x stream at a time.
 - **Client-only parsing** avoids a backend but cannot validate that a URL is reachable until load time.
 - **YouTube in iframes** depends on Google’s embed rules; direct files give smoother hover scrubbing.
-- **Debounced auto-parse** (plus Load) balances instant feedback with not reparsing on every keystroke mid-word.
+- **Debounced auto-parse** (plus **Add videos**) balances instant feedback with not reparsing on every keystroke mid-word.
